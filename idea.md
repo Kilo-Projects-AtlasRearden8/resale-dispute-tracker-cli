@@ -1,0 +1,6 @@
+Problem: eBay and Amazon resellers open return, refund, and item-not-received cases that carry strict response deadlines, but all the case details arrive scattered across email threads. A seller misses a 3-day eBay return response window because the notice was buried under promo emails, so eBay auto-refunds the buyer and the seller loses both the item and the sale money.
+Who: Independent eBay and Amazon resellers and small online sellers who handle their own customer service.
+Today: They cope by starring emails, keeping mental notes, or maintaining manual spreadsheets; it hurts because deadlines are missed, cases fall through the cracks, seller-account metrics get dinged, and money is lost on unanswered returns and refunds.
+Alternatives: eBay Seller Hub case dashboard (eBay only, no deadline alerts or cross-platform view) and Amazon Seller Central Case Log (Amazon only, email-style threads with no deadline tracking); neither covers both marketplaces in one local tool.
+Why this wins: A single local-first CLI that tracks eBay and Amazon cases, returns, and refunds with response deadlines in one JSON file, prints a status report of what's due, and runs offline with no marketplace API keys or fees.
+VERDICT: BUILD
