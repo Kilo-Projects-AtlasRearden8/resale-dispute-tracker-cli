@@ -42,6 +42,15 @@ def build_parser() -> argparse.ArgumentParser:
     remove = sub.add_parser("remove", help="Remove a case")
     remove.add_argument("--id", dest="case_id", required=True)
 
+    update = sub.add_parser("update", help="Edit an existing case (mark responded, change deadline, etc.)")
+    update.add_argument("--id", dest="case_id", required=True)
+    update.add_argument("--platform", choices=list(PLATFORMS))
+    update.add_argument("--type", dest="case_type", choices=list(CASE_TYPES))
+    update.add_argument("--title")
+    update.add_argument("--status", choices=list(STATUSES))
+    update.add_argument("--deadline", help="Response deadline YYYY-MM-DD")
+    update.add_argument("--notes")
+
     return parser
 
 
@@ -105,18 +114,35 @@ def cmd_remove(args: Any, store: CaseStore) -> None:
     print(f"removed {case.id}")
 
 
+def cmd_update(args: Any, store: CaseStore) -> None:
+    changes = {
+        key: getattr(args, key)
+        for key in ("platform", "case_type", "title", "status", "deadline", "notes")
+        if getattr(args, key) is not None
+    }
+    if not changes:
+        print("nothing to update")
+        return
+    case = store.update(args.case_id, **changes)
+    print(f"updated {case.id}")
+
+
 COMMANDS = {
     "add": cmd_add,
     "list": cmd_list,
     "status": cmd_status,
     "close": cmd_close,
     "remove": cmd_remove,
+    "update": cmd_update,
 }
 
 
 def run(argv: list[str] | None = None) -> int:
     parser = build_parser()
-    args = parser.parse_args(argv)
+    try:
+        args = parser.parse_args(argv)
+    except SystemExit as exc:
+        return int(exc.code or 0)
     store = CaseStore(args.data_dir)
     try:
         COMMANDS[args.command](args, store)

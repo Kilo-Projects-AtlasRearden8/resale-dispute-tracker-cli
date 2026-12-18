@@ -83,6 +83,37 @@ class CaseStore:
         result.sort(key=lambda c: (c.deadline, c.id))
         return result
 
+    def update(
+        self,
+        case_id: str,
+        *,
+        platform: str | None = None,
+        case_type: str | None = None,
+        title: str | None = None,
+        status: str | None = None,
+        deadline: str | None = None,
+        notes: str | None = None,
+    ) -> Case:
+        case = self._cases.get(case_id)
+        if case is None:
+            raise ValidationError(f"case {case_id} not found")
+        if platform is not None:
+            case.platform = platform
+        if case_type is not None:
+            case.case_type = case_type
+        if title is not None:
+            case.title = title
+        if status is not None:
+            case.status = status
+        if deadline is not None:
+            case.deadline = deadline
+        if notes is not None:
+            case.notes = notes
+        self.validate(case.platform, case.case_type, case.status, case.deadline)
+        case.updated_at = now_iso()
+        self.save()
+        return case
+
     def close(self, case_id: str) -> Case:
         case = self._cases.get(case_id)
         if case is None:
